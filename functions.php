@@ -267,6 +267,25 @@ function baerchen_hreflang_x_default( $hreflangs ) {
 }
 add_filter( 'pll_rel_hreflang_attributes', 'baerchen_hreflang_x_default' );
 
+/* SEO · SIN INDEXAR LO QUE NO ES CONTENIDO
+ * El portfolio no tiene blog: los archivos de categoría, etiqueta, fecha y autor salen vacíos, y los canales RSS
+ * no son páginas. Google los encontraba y los listaba en Search Console como «Rastreada: actualmente sin indexar».
+ * (Los resultados de búsqueda ya los marca WordPress como noindex.)
+ */
+add_filter( 'wp_robots', function ( $robots ) {
+  if ( is_archive() ) {
+    $robots['noindex'] = true;
+    $robots['follow']  = true;
+  }
+  return $robots;
+} );
+
+add_action( 'template_redirect', function () {
+  if ( is_feed() ) {
+    header( 'X-Robots-Tag: noindex, follow', true );
+  }
+} );
+
 /* FAVICON (osito, assets/img/)
  * favicon.svg cambia de color solo: ink en modo claro, crema en modo oscuro (media query dentro del SVG).
  * apple-touch-icon.png: 180 × 180, fondo crema opaco (iOS no admite transparencia ni SVG).
